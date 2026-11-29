@@ -1,14 +1,21 @@
 id = "cucumber"
 name = "Cucumber/Gherkin support"
-version = "0.0.3"
+version = "0.1.0"
 schema_version = 1
 authors = ["Thomas Liebeskind <thomas.liebeskind@gmail.com>", "Alistair Stead <alistair@kodehort.com>"]
-description = "Zed Cucumber Support"
-repository = "https://github.com/thlcodes/zed-extension-cucumber"
+description = "Zed Cucumber Support, and Flutter BDD (bdd_widget_test) step navigation"
+repository = "https://github.com/lynicis/zed-extension-cucumber"
 
 [language_servers.cucumber]
 name = "Cucumber LSP"
 language = "Gherkin"
+
+# Opt-in second server: only starts for Gherkin worktrees that list it in
+# `languages.Gherkin.language_servers` (or the per-worktree lsp settings).
+[language_servers.flutter-bdd]
+name = "Flutter BDD LSP"
+languages = ["Gherkin"]
+opt_in_languages = ["Gherkin"]
 
 [grammars.gherkin]
 repository = "https://github.com/alistairstead/tree-sitter-gherkin"

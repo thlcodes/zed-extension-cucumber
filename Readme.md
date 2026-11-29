@@ -37,3 +37,75 @@ npm install -g @cucumber/language-server
       }
     }
     ```
+
+## Flutter BDD (bdd_widget_test)
+
+Optional second language server for Flutter projects that use
+[`bdd_widget_test`](https://pub.dev/packages/bdd_widget_test). It is **opt-in**:
+the Cucumber server above keeps working exactly as before unless you enable it.
+
+Enable it per language in `~/.config/zed/settings.json`:
+
+```json
+{
+  "languages": {
+    "Gherkin": { "language_servers": ["flutter-bdd"] }
+  }
+}
+```
+
+The server is a native Rust binary (`flutter-bdd-lsp`), downloaded on first use
+for macOS (arm64/x86_64), Linux (arm64/x86_64) and Windows (x86_64) from
+[lynicis/zed-extension-cucumber releases](https://github.com/lynicis/zed-extension-cucumber/releases).
+
+### Features
+
+| Feature                                                | Supported |
+| ------------------------------------------------------ | --------- |
+| Unresolved-step diagnostics                            | ✅        |
+| Go to definition (step → step `.dart` + function line) | ✅        |
+| "Create step file" quick-fix (scaffolds the file)      | ✅        |
+| Document links on steps                                | ❌ Zed has no document-link support ([zed#33587](https://github.com/zed-industries/zed/issues/33587)) — go-to-definition covers it |
+| Syntax highlighting / outline / folds / indents        | ✅ (existing Gherkin grammar) |
+
+There is no "Rebuild step index" command: the index is rebuilt whenever a
+`.feature` file is opened or saved.
+
+### Settings
+
+Zed passes `lsp.flutter-bdd.settings` to the server. The keys match the VS Code
+extension's `bddWidgetTestHelper.*` settings:
+
+```jsonc
+{
+  "lsp": {
+    "flutter-bdd": {
+      "settings": {
+        "stepFolderName": "./step",
+        "relativeToTestFolder": true,
+        "externalSteps": [],
+        "showUnresolvedStepWarnings": true
+      }
+    }
+  }
+}
+```
+
+`bdd_options.yaml` / `build.yaml` options still take precedence over these
+settings, exactly as in the VS Code extension.
+
+To use a local build instead of the downloaded binary:
+
+```jsonc
+{
+  "lsp": {
+    "flutter-bdd": {
+      "binary": { "path": "/path/to/flutter-bdd-lsp" }
+    }
+  }
+}
+```
+
+> **Conflict:** both language servers register the **Gherkin** language. If the
+> standalone flutter-bdd Zed extension is also installed, uninstall one of them
+> so Gherkin is registered once.

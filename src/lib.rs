@@ -135,13 +135,23 @@ impl CucumberExtension {
             id,
             &zed::LanguageServerInstallationStatus::CheckingForUpdate,
         );
-        let release = zed::latest_github_release(
+        let release = match zed::latest_github_release(
             FLUTTER_BDD_RELEASE_REPO,
             zed::GithubReleaseOptions {
                 require_assets: true,
                 pre_release: false,
             },
-        )?;
+        ) {
+            Ok(release) => release,
+            Err(error) => {
+                if binary_exists {
+                    // GitHub unreachable, but a previously downloaded binary works.
+                    self.did_find_flutter_bdd_server = true;
+                    return Ok(binary_name);
+                }
+                return Err(error);
+            }
+        };
 
         let asset_name = format!("{binary_name}.gz");
         let asset = release

@@ -36,15 +36,16 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           cd "lsp/target/${{ matrix.target }}/release"
-          gzip -9 -k "flutter-bdd-lsp-${{ matrix.target }}"
+          gzip -9 -c flutter-bdd-lsp > "flutter-bdd-lsp-${{ matrix.target }}.gz"
 
       - name: Package (windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $binary = "lsp/target/${{ matrix.target }}/release/flutter-bdd-lsp-${{ matrix.target }}.exe"
+          $directory = "lsp/target/${{ matrix.target }}/release"
+          $binary = "$directory/flutter-bdd-lsp.exe"
           $source = [IO.File]::OpenRead($binary)
-          $target = [IO.File]::Create("$binary.gz")
+          $target = [IO.File]::Create("$directory/flutter-bdd-lsp-${{ matrix.target }}.exe.gz")
           $gzip = New-Object IO.Compression.GZipStream($target, [IO.Compression.CompressionLevel]::Optimal)
           $source.CopyTo($gzip)
           $gzip.Dispose()

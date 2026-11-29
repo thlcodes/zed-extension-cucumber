@@ -328,14 +328,25 @@ fn drives_diagnostics_definition_and_quick_fix() {
     assert!(client.wait_for(|messages| diagnostics_for(messages, "basic.feature")
         .is_some_and(|diagnostics| diagnostics.is_empty())));
 
-    // Closing the document clears its diagnostics.
+    // Closing the document clears its diagnostics (a new publication, not the
+    // empty one from the stale-index check above).
+    let before_close = client.messages.len();
     client.notify(
         "textDocument/didClose",
         json!({ "textDocument": { "uri": file_uri(&fixtures.join("test/basic.feature")) } }),
     );
-    assert!(client.wait_for(
-        |messages| diagnostics_for(messages, "basic.feature") == Some(vec![])
-    ));
+    assert!(client.wait_for(|messages| messages[before_close..].iter().any(|message| {
+        message.get("method").and_then(Value::as_str)
+            == Some("textDocument/publishDiagnostics")
+            && message
+                .pointer("/params/uri")
+                .and_then(Value::as_str)
+                .is_some_and(|uri| uri.ends_with("basic.feature"))
+            && message
+                .pointer("/params/diagnostics")
+                .and_then(Value::as_array)
+                .is_some_and(|diagnostics| diagnostics.is_empty())
+    })));
 
     let _ = std::fs::remove_dir_all(&fixtures);
 }

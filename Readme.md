@@ -66,7 +66,7 @@ for macOS (arm64/x86_64), Linux (arm64/x86_64) and Windows (x86_64) from
 | Go to definition (step → step `.dart` + function line) | ✅        |
 | "Create step file" quick-fix (scaffolds the file)      | ✅        |
 | Document links on steps                                | ❌ Zed has no document-link support ([zed#33587](https://github.com/zed-industries/zed/issues/33587)) — go-to-definition covers it |
-| Syntax highlighting / outline / folds / indents        | ✅ (existing Gherkin grammar) |
+| Syntax highlighting / outline / indents                 | ✅ (existing Gherkin grammar) |
 
 There is no "Rebuild step index" command: the index is rebuilt whenever a
 `.feature` file is opened or saved.

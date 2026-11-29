@@ -106,6 +106,7 @@ To use a local build instead of the downloaded binary:
 }
 ```
 
-> **Conflict:** both language servers register the **Gherkin** language. If the
-> standalone flutter-bdd Zed extension is also installed, uninstall one of them
-> so Gherkin is registered once.
+> **Conflict:** both language servers register the **Gherkin** language, and so
+> does [`flutter-bdd-zed`](https://github.com/lynicis/flutter-bdd-zed) — the
+> standalone extension for the same Flutter step files. Install only one of
+> them, so Gherkin is registered once.

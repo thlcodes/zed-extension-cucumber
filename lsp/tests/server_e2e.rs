@@ -97,6 +97,21 @@ impl Client {
             .unwrap()
     }
 
+    fn wait_for_exit(&mut self, timeout: Duration) -> bool {
+        let deadline = Instant::now() + timeout;
+        loop {
+            match self.child.try_wait() {
+                Ok(Some(_)) => return true,
+                Ok(None) => {}
+                Err(_) => return false,
+            }
+            if Instant::now() >= deadline {
+                return false;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+
     /// Reads messages until `predicate` holds for the accumulated transcript.
     fn wait_for(&mut self, predicate: impl Fn(&[Value]) -> bool) -> bool {
         let deadline = Instant::now() + Duration::from_secs(15);
@@ -347,6 +362,16 @@ fn drives_diagnostics_definition_and_quick_fix() {
                 .and_then(Value::as_array)
                 .is_some_and(|diagnostics| diagnostics.is_empty())
     })));
+
+    // shutdown/exit must actually terminate: the connection is dropped before
+    // joining the io threads.
+    let shutdown = client.request("shutdown", Value::Null);
+    assert_eq!(shutdown.get("result"), Some(&Value::Null));
+    client.notify("exit", Value::Null);
+    assert!(
+        client.wait_for_exit(Duration::from_secs(10)),
+        "server did not exit after the exit notification"
+    );
 
     let _ = std::fs::remove_dir_all(&fixtures);
 }

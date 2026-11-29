@@ -105,6 +105,9 @@ pub fn run() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
     server.request_configuration(&connection);
     server.run(&connection)?;
+    // The writer thread exits when the sender is dropped; join would hang
+    // while the Connection is still alive.
+    drop(connection);
     io_threads.join()?;
     Ok(())
 }

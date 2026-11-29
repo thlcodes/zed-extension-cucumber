@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build extension crate
+        run: cargo build
+
+      - name: Test extension crate
+        run: cargo test
+
+      - name: Build language server
+        run: cargo build --manifest-path lsp/Cargo.toml
+
+      - name: Test language server
+        run: cargo test --manifest-path lsp/Cargo.toml

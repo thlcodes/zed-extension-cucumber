@@ -9,3 +9,6 @@
 grammars
 extension.wasm
 .DS_Store
+
+# nested language-server crate
+/lsp/target

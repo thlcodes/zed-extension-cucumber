@@ -56,4 +56,15 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           generate_release_notes: true
+          draft: true
           files: lsp/target/${{ matrix.target }}/release/flutter-bdd-lsp-${{ matrix.target }}${{ matrix.ext }}.gz
+
+  # Only the completed asset set becomes visible: a failed target leaves the
+  # release a draft instead of publishing an incomplete one.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "${{ github.ref_name }}" --draft=false
